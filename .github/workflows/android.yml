@@ -21,7 +21,7 @@ jobs:
       - name: Preparar compilación
         run: |
           chmod +x gradlew
-          sdkmanager 'platforms;android-37.0' 'build-tools;36.1.0'
+          sdkmanager 'platforms;android-37.1' 'build-tools;36.1.0'
       - name: Compilar y verificar
         run: ./gradlew assembleDebug testDebugUnitTest lintDebug --no-daemon
       - uses: actions/upload-artifact@v7.0.2
@@ -44,7 +44,7 @@ jobs:
       - name: Preparar compilación y virtualización de pruebas
         run: |
           chmod +x gradlew
-          sdkmanager 'platforms;android-37.0' 'build-tools;36.1.0'
+          sdkmanager 'platforms;android-37.1' 'build-tools;36.1.0'
           sudo chmod 666 /dev/kvm
           ./gradlew assembleDebug assembleDebugAndroidTest --no-daemon
       - name: Probar Android 16 y renderizar los widgets
