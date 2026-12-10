@@ -4,14 +4,14 @@ plugins {
 }
 android {
     namespace = "com.germanbartoli.codexpulse"
-    compileSdk { version = release(37) { minorApiLevel = 1 } }
-    buildToolsVersion = "36.1.0"
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
+    buildToolsVersion = "37.0.0"
     defaultConfig {
         applicationId = "com.germanbartoli.codexpulse"
         minSdk = 31
         targetSdk = 36
-        versionCode = 13
-        versionName = "0.8.2"
+        versionCode = 14
+        versionName = "0.8.3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
@@ -52,5 +52,5 @@ dependencies {
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.json:json:20260719")
+    testImplementation("org.json:json:20260814")
 }
