@@ -104,8 +104,10 @@ class AplicacionTest {
         val ajustes = interfaz.onRoot().captureToImage().asAndroidBitmap()
         File(contexto.getExternalFilesDir(null), "ajustes.png").outputStream().use { ajustes.compress(Bitmap.CompressFormat.PNG, 100, it) }
         ajustes.recycle()
-        val automatizacion = InstrumentationRegistry.getInstrumentation().uiAutomation
-        automatizacion.grantRuntimePermission(contexto.packageName, android.Manifest.permission.POST_NOTIFICATIONS)
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            InstrumentationRegistry.getInstrumentation().uiAutomation
+                .grantRuntimePermission(contexto.packageName, android.Manifest.permission.POST_NOTIFICATIONS)
+        }
         val preferencias = Preferencias.datos(contexto)
         preferencias.edit().putBoolean("fija", true).putString("titulo_fijo", "Mi {plan}")
             .putString("texto_fijo", "Semanal {semanal}").apply()

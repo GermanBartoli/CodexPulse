@@ -23,12 +23,17 @@ jobs:
           chmod +x gradlew
           sdkmanager 'platforms;android-37.2' 'build-tools;37.0.0'
       - name: Compilar y verificar
-        run: ./gradlew assembleDebug testDebugUnitTest lintDebug --no-daemon
+        run: ./gradlew assembleDebug assembleDebugAndroidTest testDebugUnitTest lintDebug --no-daemon
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: CodexPulse-prueba
           path: app/build/outputs/apk/debug/*.apk
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: CodexPulse-instrumentacion
+          path: app/build/outputs/apk/androidTest/debug/*.apk
   dispositivo:
+    needs: verificar
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
@@ -40,21 +45,17 @@ jobs:
           - api: 36
             artefacto: CodexPulse-pruebas-Android16
     steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-java@v6.3.0
+      - uses: actions/download-artifact@v8
         with:
-          distribution: temurin
-          java-version: '27'
+          name: CodexPulse-prueba
+          path: apk
+      - uses: actions/download-artifact@v8
+        with:
+          name: CodexPulse-instrumentacion
+          path: apk
       - uses: android-actions/setup-android@v4.0.4
-      - uses: gradle/actions/setup-gradle@v6.4.1
-        with:
-          cache-provider: basic
-      - name: Preparar compilación y virtualización de pruebas
-        run: |
-          chmod +x gradlew
-          sdkmanager 'platforms;android-37.2' 'build-tools;37.0.0'
-          sudo chmod 666 /dev/kvm
-          ./gradlew assembleDebug assembleDebugAndroidTest --no-daemon
+      - name: Preparar la virtualización de pruebas
+        run: sudo chmod 666 /dev/kvm
       - name: Probar Android y renderizar los widgets
         uses: reactivecircus/android-emulator-runner@v2.38.0
         with:
@@ -65,8 +66,8 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back none -memory 3072
           script: |
-            adb install -r app/build/outputs/apk/debug/app-debug.apk
-            adb install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+            adb install -r apk/app-debug.apk
+            adb install -r -t apk/app-debug-androidTest.apk
             adb shell am instrument -w com.germanbartoli.codexpulse.test/androidx.test.runner.AndroidJUnitRunner > prueba-android.txt
             cat prueba-android.txt
             grep -q 'OK (1 test)' prueba-android.txt
