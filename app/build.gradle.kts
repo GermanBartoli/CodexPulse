@@ -10,8 +10,8 @@ android {
         applicationId = "com.germanbartoli.codexpulse"
         minSdk = 31
         targetSdk = 36
-        versionCode = 18
-        versionName = "0.8.7"
+        versionCode = 19
+        versionName = "0.8.8"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
@@ -91,9 +91,9 @@ dependencies.constraints {
     add(versionesVerificadas.name, "com.google.errorprone:error_prone_annotations:2.53.0")
     add(versionesVerificadas.name, "com.google.guava:guava:33.8.0-jre")
     add(versionesVerificadas.name, "com.google.jimfs:jimfs:1.3.2")
-    add(versionesVerificadas.name, "com.google.protobuf:protobuf-java:4.36.2")
+    add(versionesVerificadas.name, "com.google.protobuf:protobuf-java:4.37.0")
     add(versionesVerificadas.name, "com.squareup.okio:okio:3.18.2")
-    add(versionesVerificadas.name, "com.sun.istack:istack-commons-runtime:4.2.0")
+    add(versionesVerificadas.name, "com.sun.istack:istack-commons-runtime:4.2.1")
     add(versionesVerificadas.name, "commons-codec:commons-codec:1.23.0")
     add(versionesVerificadas.name, "commons-io:commons-io:2.22.0")
     add(versionesVerificadas.name, "commons-logging:commons-logging:1.4.0")
