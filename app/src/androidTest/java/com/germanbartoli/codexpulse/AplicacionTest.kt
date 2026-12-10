@@ -44,6 +44,9 @@ class AplicacionTest {
                 val densidad = contexto.resources.displayMetrics.density
                 val contenedor = android.widget.FrameLayout(contexto)
                 val vista = remoto.apply(contexto, contenedor)
+                val porcentajes = ArrayList<android.view.View>()
+                vista.findViewsWithText(porcentajes, "%", android.view.View.FIND_VIEWS_WITH_TEXT)
+                Assert.assertTrue("El widget $nombre debe mostrar una cuota disponible", porcentajes.isNotEmpty())
                 contenedor.addView(vista)
                 val w = (ancho * densidad).toInt()
                 val h = (alto * densidad).toInt()
@@ -57,6 +60,7 @@ class AplicacionTest {
             }
         }
         variantes.forEachIndexed { indice, (widget, ancho, alto) -> capturarWidget(widget, ancho, alto, indice.toString()) }
+        capturarWidget(HistorialGlance(), 170, 270, "historial-estrecho")
         interfaz.onNodeWithText("Historial", substring = false).performClick()
         interfaz.onNodeWithText("24 horas").performScrollTo().performClick()
         interfaz.onNodeWithText("Todo").performClick()

@@ -29,6 +29,8 @@ import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.compose
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class ConfirmacionWidget : BroadcastReceiver() {
     companion object {
@@ -94,7 +96,11 @@ private fun desactivarAcciones(vista: View) {
         LaunchedEffect(tipo, ancho, estilo, estado.consumo?.fecha, estado.demostracion, estado.error) {
             remoto = null
             error = false
-            try { remoto = tipo.widget(estilo).compose(contexto, size = DpSize(ancho, tipo.alto.dp)) }
+            try {
+                remoto = withContext(Dispatchers.Default) {
+                    tipo.widget(estilo).compose(contexto, size = DpSize(ancho, tipo.alto.dp))
+                }
+            }
             catch (cancelacion: CancellationException) { throw cancelacion }
             catch (_: Exception) { error = true }
         }

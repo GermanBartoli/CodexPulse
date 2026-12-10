@@ -92,7 +92,7 @@ open class PulseWidget(private val variante: Variante, private val estiloPrevio:
                         if(consumo.limites.size == 1) CuotaPrincipal(consumo.limites.first())
                         else if(LocalSize.current.width >= 250.dp) Row(GlanceModifier.fillMaxWidth()) {
                             consumo.limites.forEach { limite -> Column(GlanceModifier.defaultWeight().padding(end = 10.dp)) { CuotaWidget(limite, true) } }
-                        } else consumo.limites.forEach { CuotaWidget(it, false) }
+                        } else CuotasVerticales(consumo.limites)
                         if(variante == Variante.HISTORIAL && LocalSize.current.height >= 210.dp) {
                             Spacer(GlanceModifier.height(10.dp))
                             if(estado.historial.size >= 2) {
@@ -101,7 +101,7 @@ open class PulseWidget(private val variante: Variante, private val estiloPrevio:
                             } else Text("El historial aparecerá con tus próximas consultas", style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 11.sp))
                         }
                     }
-                    else -> if(consumo.limites.size == 1) CuotaPrincipal(consumo.limites.first()) else consumo.limites.forEach { CuotaWidget(it, false) }
+                    else -> if(consumo.limites.size == 1) CuotaPrincipal(consumo.limites.first()) else CuotasVerticales(consumo.limites)
                 }
                 Spacer(GlanceModifier.defaultWeight())
                 Text(if(estado.demostracion) "DEMO · datos de ejemplo" else if(estado.error != null) "Sin actualizar · abrí la app" else antiguedad(consumo.fecha), style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 10.sp), maxLines = 2)
@@ -129,6 +129,13 @@ open class PulseWidget(private val variante: Variante, private val estiloPrevio:
     }
     LinearProgressIndicator(progress = limite.disponible / 100f, modifier = GlanceModifier.fillMaxWidth().height(6.dp), color = color, backgroundColor = GlanceTheme.colors.surfaceVariant)
     if (!ancho) Text(limite.renovacion(), modifier = GlanceModifier.padding(top = 3.dp), style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 10.sp), maxLines = 2)
+}
+
+@Composable private fun CuotasVerticales(limites: List<Limite>) {
+    // RemoteViews admite hasta diez hijos por columna. Cada cuota conserva su propio grupo.
+    limites.forEach { limite ->
+        Column(GlanceModifier.fillMaxWidth()) { CuotaWidget(limite, false) }
+    }
 }
 
 @Composable private fun CuotaWidget(limite: Limite, completo: Boolean) {
