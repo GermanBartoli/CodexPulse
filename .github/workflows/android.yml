@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-java@v6.3.0
         with:
           distribution: temurin
-          java-version: '25'
+          java-version: '27'
       - uses: android-actions/setup-android@v4.0.4
       - uses: gradle/actions/setup-gradle@v6.4.1
         with:
@@ -30,13 +30,21 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
   dispositivo:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - api: 31
+            artefacto: CodexPulse-pruebas-Android12
+          - api: 36
+            artefacto: CodexPulse-pruebas-Android16
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-java@v6.3.0
         with:
           distribution: temurin
-          java-version: '25'
+          java-version: '27'
       - uses: android-actions/setup-android@v4.0.4
       - uses: gradle/actions/setup-gradle@v6.4.1
         with:
@@ -47,10 +55,10 @@ jobs:
           sdkmanager 'platforms;android-37.2' 'build-tools;37.0.0'
           sudo chmod 666 /dev/kvm
           ./gradlew assembleDebug assembleDebugAndroidTest --no-daemon
-      - name: Probar Android 16 y renderizar los widgets
+      - name: Probar Android y renderizar los widgets
         uses: reactivecircus/android-emulator-runner@v2.38.0
         with:
-          api-level: 36
+          api-level: ${{ matrix.api }}
           target: default
           arch: x86_64
           profile: pixel_7
@@ -67,7 +75,7 @@ jobs:
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
-          name: CodexPulse-pruebas-Android16
+          name: ${{ matrix.artefacto }}
           path: |
             prueba-android.txt
             capturas/
