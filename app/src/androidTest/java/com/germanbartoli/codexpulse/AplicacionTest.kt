@@ -29,7 +29,8 @@ class AplicacionTest {
         interfaz.onNodeWithText("73%").performScrollTo().assertIsDisplayed()
         interfaz.onNodeWithText("42%").assertExists()
         val proveedores = AppWidgetManager.getInstance(contexto).installedProviders.filter { it.provider.packageName == contexto.packageName }
-        Assert.assertEquals(5, proveedores.size)
+        Assert.assertEquals(6, proveedores.size)
+        Assert.assertEquals(Variante.entries.toSet(), proveedores.map { varianteProveedor(it.provider.className) }.toSet())
         val captura = interfaz.onRoot().captureToImage().asAndroidBitmap()
         File(contexto.getExternalFilesDir(null), "demostracion.png").outputStream().use { captura.compress(Bitmap.CompressFormat.PNG, 100, it) }
         captura.recycle()
@@ -47,11 +48,26 @@ class AplicacionTest {
                 val porcentajes = ArrayList<android.view.View>()
                 vista.findViewsWithText(porcentajes, "%", android.view.View.FIND_VIEWS_WITH_TEXT)
                 Assert.assertTrue("El widget $nombre debe mostrar una cuota disponible", porcentajes.isNotEmpty())
+                val reinicios = ArrayList<android.view.View>()
+                vista.findViewsWithText(reinicios, "reinicio total", android.view.View.FIND_VIEWS_WITH_TEXT)
+                Assert.assertEquals("Solo el modelo nuevo muestra el vencimiento", widget is ReiniciosGlance, reinicios.isNotEmpty())
                 contenedor.addView(vista)
                 val w = (ancho * densidad).toInt()
                 val h = (alto * densidad).toInt()
                 contenedor.measure(android.view.View.MeasureSpec.makeMeasureSpec(w, android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(h, android.view.View.MeasureSpec.EXACTLY))
                 contenedor.layout(0, 0, w, h)
+                if (widget is ReiniciosGlance) {
+                    vista.findViewsWithText(reinicios, "DEMO", android.view.View.FIND_VIEWS_WITH_TEXT)
+                    Assert.assertEquals("La demostración debe quedar identificada", 2, reinicios.size)
+                }
+                reinicios.forEach { texto ->
+                    val zona = android.graphics.Rect()
+                    texto.getDrawingRect(zona)
+                    contenedor.offsetDescendantRectToMyCoords(texto, zona)
+                    Assert.assertTrue("Texto recortado en $nombre", zona.bottom <= h && zona.height() > 0)
+                    val distribucion = (texto as android.widget.TextView).layout
+                    Assert.assertEquals(0, distribucion.getEllipsisCount(distribucion.lineCount - 1))
+                }
                 val imagen = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
                 contenedor.draw(android.graphics.Canvas(imagen))
                 File(contexto.getExternalFilesDir(null), "widget-$nombre.png").outputStream().use { imagen.compress(Bitmap.CompressFormat.PNG, 100, it) }
@@ -61,6 +77,8 @@ class AplicacionTest {
         }
         variantes.forEachIndexed { indice, (widget, ancho, alto) -> capturarWidget(widget, ancho, alto, indice.toString()) }
         capturarWidget(HistorialGlance(), 170, 270, "historial-estrecho")
+        capturarWidget(ReiniciosGlance(), 170, 180, "reinicios")
+        capturarWidget(ReiniciosGlance(), 145, 140, "reinicios-compacto")
         interfaz.onNodeWithText("Historial", substring = false).performClick()
         interfaz.onNodeWithText("24 horas").performScrollTo().performClick()
         interfaz.onNodeWithText("Todo").performClick()
@@ -72,6 +90,9 @@ class AplicacionTest {
         interfaz.onNodeWithText("Agregar este widget").assertExists()
         interfaz.waitUntil(10000) { interfaz.onAllNodesWithContentDescription("Vista previa de Dos límites 2×2").fetchSemanticsNodes().isNotEmpty() }
         interfaz.onNodeWithContentDescription("Vista previa de Dos límites 2×2").performScrollTo().performTouchInput { swipeLeft() }
+        interfaz.onNodeWithText("Cuota y reinicio total 2×2").assertExists()
+        interfaz.waitUntil(10000) { interfaz.onAllNodesWithContentDescription("Vista previa de Cuota y reinicio total 2×2").fetchSemanticsNodes().isNotEmpty() }
+        interfaz.onNodeWithContentDescription("Vista previa de Cuota y reinicio total 2×2").performScrollTo().performTouchInput { swipeLeft() }
         interfaz.onNodeWithText("Horizontal 4×2").assertExists()
         interfaz.waitUntil(10000) { interfaz.onAllNodesWithContentDescription("Vista previa de Horizontal 4×2").fetchSemanticsNodes().isNotEmpty() }
         val previa = interfaz.onRoot().captureToImage().asAndroidBitmap()
@@ -85,9 +106,12 @@ class AplicacionTest {
         capturarWidget(HistorialGlance(), 350, 270, "pulse-historial")
         val almacen = AlmacenSeguro(contexto)
         val original = almacen.leer()
-        val unaCuota = Consumo(listOf(Limite(56.0, System.currentTimeMillis() / 1000 + 84420, 604800)), "Demostración")
+        val unaCuota = Consumo(listOf(Limite(56.0, System.currentTimeMillis() / 1000 + 84420, 604800)), "Demostración", vencimientos = Consumo.ejemplo().vencimientos)
         almacen.guardar(org.json.JSONObject().put("demostracion", true).put("consumo", unaCuota.json()))
         capturarWidget(CompactoGlance(), 170, 180, "una-cuota-compacto")
+        capturarWidget(ReiniciosGlance(), 170, 180, "una-cuota-reinicios")
+        capturarWidget(ReiniciosGlance(), 150, 150, "una-cuota-reinicios-pequeno")
+        capturarWidget(ReiniciosGlance(), 350, 180, "una-cuota-reinicios-ancho")
         capturarWidget(CompletoGlance(), 350, 180, "una-cuota-horizontal")
         capturarWidget(SemanalGlance(), 170, 180, "una-cuota-semanal")
         almacen.guardar(original)

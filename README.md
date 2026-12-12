@@ -2,13 +2,13 @@
 <h1 align="center">Pulso de Germán</h1>
 <p align="center"><strong>Tu cuota de Codex. De un vistazo.</strong><br/>Consultá cuánto queda, cuándo se renueva y elegí cómo verlo en tu inicio.</p>
 <p align="center">
-  <a href="https://github.com/GermanBartoli/CodexPulse/releases"><img src="https://img.shields.io/badge/versi%C3%B3n-0.8.8-8FE4C4?style=flat-square" alt="Versión 0.8.8"/></a>
+  <a href="https://github.com/GermanBartoli/CodexPulse/releases"><img src="https://img.shields.io/badge/versi%C3%B3n-0.9.0-8FE4C4?style=flat-square" alt="Versión 0.9.0"/></a>
   <img src="https://img.shields.io/badge/Android-12%2B-3DDC84?style=flat-square" alt="Android 12 o posterior"/>
   <img src="https://img.shields.io/badge/Kotlin-2.5.0-7F52FF?style=flat-square" alt="Kotlin 2.5.0"/>
   <img src="https://img.shields.io/badge/interfaz-Compose-4285F4?style=flat-square" alt="Jetpack Compose"/>
   <a href="https://github.com/GermanBartoli/CodexPulse/actions/workflows/android.yml"><img src="https://github.com/GermanBartoli/CodexPulse/actions/workflows/android.yml/badge.svg" alt="Pruebas Android"/></a>
 </p>
-<p align="center"><a href="https://github.com/GermanBartoli/CodexPulse/releases/tag/v0.8.8">Descargar APK 0.8.8 · versión de prueba</a> · <a href="#primeros-pasos">Primeros pasos</a> · <a href="#tecnologías">Tecnologías</a> · <a href="#conexión-y-privacidad">Privacidad</a></p>
+<p align="center"><a href="https://github.com/GermanBartoli/CodexPulse/releases/tag/v0.9.0">Descargar APK 0.9.0 · versión de prueba</a> · <a href="#primeros-pasos">Primeros pasos</a> · <a href="#tecnologías">Tecnologías</a> · <a href="#conexión-y-privacidad">Privacidad</a></p>
 
 ![Presentación de Pulso de Germán](docs/portada.svg)
 
@@ -37,6 +37,7 @@ Para actualizar, instalá la nueva APK sobre la anterior, sin desinstalar. La ap
 - Indicador 1×1: muestra el menor porcentaje disponible entre los límites recibidos.
 - Semanal 2×2: muestra la cuota semanal cuando el servicio la informa.
 - Dos límites 2×2: vista compacta de los límites recibidos.
+- **Cuota y reinicio total 2×2** conserva la tarjeta compacta y agrega el tiempo restante hasta que venza el próximo reinicio total. Se elige por separado y no reemplaza el widget anterior.
 - Horizontal 4×2: porcentajes, barras y próximas renovaciones.
 - Historial 4×3: añade la evolución local de la cuota primaria.
 - Pantallas separadas de Inicio, Historial y Ajustes.
@@ -68,7 +69,7 @@ La opción de borrar datos elimina la sesión y el historial del teléfono y can
 
 ## Limitaciones
 
-Esta es una aplicación comunitaria, no oficial ni afiliada a OpenAI. La consulta usa el servicio interno `/backend-api/wham/usage`; puede cambiar, rechazar accesos o dejar de funcionar. La compilación y las pruebas de demostración no verifican la autorización de una cuenta real. No se simulan porcentajes reales: la demostración se identifica explícitamente.
+Esta es una aplicación comunitaria, no oficial ni afiliada a OpenAI. La consulta usa los servicios internos `/backend-api/wham/usage` y `/backend-api/wham/rate-limit-reset-credits`; puede cambiar, rechazar accesos o dejar de funcionar. La compilación y las pruebas de demostración no verifican la autorización de una cuenta real. No se simulan porcentajes reales: la demostración se identifica explícitamente.
 
 Si no hay red, se conserva el último dato con su hora y se informa el error. Una fecha de reinicio vencida no se interpreta como una cuota renovada hasta consultar nuevamente.
 
@@ -95,7 +96,7 @@ adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb shell am instrument -w com.germanbartoli.codexpulse.test/androidx.test.runner.AndroidJUnitRunner
 ```
 
-Las órdenes de instalación y prueba requieren un dispositivo autorizado. La prueba ejecuta la demostración, verifica los cinco proveedores de widgets, renderiza sus vistas y prueba el borrado local. No debe ejecutarse sobre una sesión real: la prueba se omite si detecta una cuenta conectada.
+Las órdenes de instalación y prueba requieren un dispositivo autorizado. La prueba ejecuta la demostración, verifica los seis proveedores de widgets, renderiza sus vistas y prueba el borrado local. No debe ejecutarse sobre una sesión real: la prueba se omite si detecta una cuenta conectada.
 
 Para publicar una APK firmada, definir PULSE_KEYSTORE y PULSE_STORE_PASSWORD únicamente en el entorno del proceso de compilación. El alias es codexpulse. La clave de firma debe conservarse fuera del repositorio para poder instalar futuras actualizaciones sobre la misma aplicación.
 
@@ -110,7 +111,7 @@ Se estudió la integración comunitaria de [Codex Usage Android](https://github.
 | Kotlin 2.5.0 · Java 27 | Código Android; JDK 27 para compilar. |
 | Jetpack Compose · Material 3 | Pantallas nativas, navegación y colores del teléfono. |
 | Compose BOM 2026.12.00 | Versiones coordinadas de la interfaz. |
-| Jetpack Glance 1.2.0 | Cinco widgets y sus vistas previas reales. |
+| Jetpack Glance 1.2.0 | Seis widgets y sus vistas previas reales. |
 | WorkManager 2.12.0 | Actualizaciones periódicas sujetas a las reglas de Android. |
 | Android Keystore · AES-GCM | Sesión e historial cifrados dentro del dispositivo. |
 | Android SDK 37.2 · destino API 36 | Compilación actual y destino Android 16; mínimo API 31. |

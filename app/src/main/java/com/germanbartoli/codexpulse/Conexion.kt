@@ -71,5 +71,18 @@ object Conexion {
         return completar(solicitar("https://auth.openai.com/oauth/token", cuerpo, true))
     }
     fun renovar(sesion: JSONObject): JSONObject = completar(solicitar("https://auth.openai.com/oauth/token", JSONObject().put("client_id", CLIENTE).put("grant_type", "refresh_token").put("refresh_token", sesion.getString("refresh_token")).toString()), sesion)
-    fun consumo(sesion: JSONObject): Consumo = Consumo.leer(solicitar("https://chatgpt.com/backend-api/wham/usage", sesion = sesion).toString())
+    fun consumo(sesion: JSONObject): Consumo {
+        val uso = solicitar("https://chatgpt.com/backend-api/wham/usage", sesion = sesion)
+        val consumo = Consumo.leer(uso.toString())
+        if (uso.optJSONObject("rate_limit_reset_credits")?.optInt("available_count", -1) == 0)
+            return consumo.copy(vencimientos = emptyList())
+        // La cuota sigue siendo válida si falla la consulta opcional de vencimientos.
+        val fechas = try {
+            val detalle = solicitar("https://chatgpt.com/backend-api/wham/rate-limit-reset-credits", sesion = sesion)
+            vencimientosDisponibles(detalle)
+        } catch (_: java.io.IOException) { null }
+          catch (_: ErrorHttp) { null }
+          catch (_: org.json.JSONException) { null }
+        return consumo.copy(vencimientos = fechas)
+    }
 }

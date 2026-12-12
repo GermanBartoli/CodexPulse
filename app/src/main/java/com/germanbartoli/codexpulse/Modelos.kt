@@ -1,5 +1,6 @@
 package com.germanbartoli.codexpulse
 
+import org.json.JSONArray
 import org.json.JSONObject
 import java.time.Instant
 import java.time.ZoneId
@@ -24,8 +25,16 @@ data class Limite(val usado: Double, val reinicio: Long?, val segundos: Long?) {
     }
     fun json() = JSONObject().put("used_percent", usado).put("reset_at", reinicio ?: JSONObject.NULL).put("limit_window_seconds", segundos ?: JSONObject.NULL)
 }
-data class Consumo(val limites: List<Limite>, val plan: String, val fecha: Long = System.currentTimeMillis()) {
-    fun json(): String = JSONObject().put("plan_type", plan).put("fecha", fecha).put("rate_limit", JSONObject().put("primary_window", limites.first().json()).put("secondary_window", limites.getOrNull(1)?.json() ?: JSONObject.NULL)).toString()
+data class Consumo(
+    val limites: List<Limite>,
+    val plan: String,
+    val fecha: Long = System.currentTimeMillis(),
+    // null indica que no se informó la fecha. Una lista vacía confirma que no hay créditos.
+    val vencimientos: List<Long>? = null
+) {
+    fun json(): String = JSONObject().put("plan_type", plan).put("fecha", fecha)
+        .put("rate_limit", JSONObject().put("primary_window", limites.first().json()).put("secondary_window", limites.getOrNull(1)?.json() ?: JSONObject.NULL))
+        .put("vencimientos", vencimientos?.let { JSONArray(it) }).toString()
     companion object {
         fun leer(texto: String): Consumo {
             val raiz = JSONObject(texto)
@@ -36,9 +45,13 @@ data class Consumo(val limites: List<Limite>, val plan: String, val fecha: Long 
                 Limite(usado, it.optLong("reset_at").takeIf { valor -> valor > 0 }, it.optLong("limit_window_seconds").takeIf { valor -> valor > 0 })
             }
             require(limites.isNotEmpty()) { "No hay límites disponibles para esta cuenta." }
-            return Consumo(limites, raiz.optString("plan_type", "Codex"), raiz.optLong("fecha", System.currentTimeMillis()))
+            val fechas = raiz.optJSONArray("vencimientos")?.let { lista ->
+                List(lista.length()) { lista.optLong(it) }.filter { it > 0 }
+            }
+            return Consumo(limites, raiz.optString("plan_type", "Codex"), raiz.optLong("fecha", System.currentTimeMillis()), fechas)
         }
-        fun ejemplo() = Consumo(listOf(Limite(27.0, System.currentTimeMillis()/1000 + 8100, 18000), Limite(58.0, System.currentTimeMillis()/1000 + 172800, 604800)), "Demostración")
+        fun ejemplo() = Consumo(listOf(Limite(27.0, System.currentTimeMillis()/1000 + 8100, 18000), Limite(58.0, System.currentTimeMillis()/1000 + 172800, 604800)), "Demostración",
+            vencimientos = listOf(System.currentTimeMillis() / 1000 + 23640))
     }
 }
 fun antiguedad(fecha: Long): String {

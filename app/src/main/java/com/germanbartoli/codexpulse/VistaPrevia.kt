@@ -45,6 +45,7 @@ private enum class TipoVista(val titulo: String, val ancho: Int, val alto: Int, 
     MINIMO("Indicador 1×1", 80, 80, Variante.MINIMO),
     SEMANAL("Semanal 2×2", 170, 180, Variante.SEMANAL),
     COMPACTO("Dos límites 2×2", 170, 180, Variante.COMPACTO),
+    REINICIOS("Cuota y reinicio total 2×2", 170, 180, Variante.REINICIOS),
     COMPLETO("Horizontal 4×2", 350, 180, Variante.COMPLETO),
     HISTORIAL("Historial 4×3", 350, 270, Variante.HISTORIAL);
     fun widget(estilo: EstiloWidgets): GlanceAppWidget = PulseWidget(variante, estilo)
@@ -52,6 +53,7 @@ private enum class TipoVista(val titulo: String, val ancho: Int, val alto: Int, 
         MINIMO -> WidgetMinimo::class.java; SEMANAL -> WidgetSemanal::class.java
         COMPACTO -> WidgetCompacto::class.java; COMPLETO -> WidgetCompleto::class.java
         HISTORIAL -> WidgetHistorial::class.java
+        REINICIOS -> WidgetReinicios::class.java
     }
 }
 

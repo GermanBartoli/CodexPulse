@@ -28,6 +28,7 @@ fun varianteProveedor(nombre: String): Variante? = when(nombre) {
     WidgetCompacto::class.java.name -> Variante.COMPACTO
     WidgetCompleto::class.java.name -> Variante.COMPLETO
     WidgetHistorial::class.java.name -> Variante.HISTORIAL
+    WidgetReinicios::class.java.name -> Variante.REINICIOS
     else -> null
 }
 fun listarWidgets(contexto: Context): List<WidgetInstalado> {
@@ -44,6 +45,7 @@ private fun widgetReal(variante: Variante): GlanceAppWidget = when(variante) {
     Variante.MINIMO -> MinimoGlance(); Variante.SEMANAL -> SemanalGlance()
     Variante.COMPACTO -> CompactoGlance(); Variante.COMPLETO -> CompletoGlance()
     Variante.HISTORIAL -> HistorialGlance()
+    Variante.REINICIOS -> ReiniciosGlance()
 }
 
 class ConfiguracionWidget : ComponentActivity() {

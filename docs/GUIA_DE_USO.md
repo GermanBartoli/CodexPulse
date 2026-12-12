@@ -26,10 +26,15 @@ Deslizá hacia los lados para cambiar entre Inicio, Historial y Ajustes. En **Aj
 | Indicador 1×1 | Un porcentaje; permite elegir menor disponibilidad, cinco horas o semanal. |
 | Semanal 2×2 | La cuota semanal, si el servicio la informa. |
 | Dos límites 2×2 | Una vista compacta de los límites recibidos. |
+| Cuota y reinicio total 2×2 | La tarjeta compacta con el tiempo que queda hasta que venza el próximo reinicio total. |
 | Horizontal 4×2 | Porcentajes, barras y próximas renovaciones. |
 | Historial 4×3 | Cuotas y evolución local de la cuota primaria. |
 
 Los tamaños y las opciones de colocación dependen del lanzador. Las cuotas que el servicio no informa no se reemplazan por datos inventados.
+
+Para conservar el compacto y agregar la nueva tarjeta, en **Ajustes** deslizá una vez desde **Dos límites** hacia **Cuota y reinicio total**. Tocá **Agregar este widget**. La renovación de la cuota y el vencimiento de un reinicio son fechas distintas. El widget solo consulta los créditos y nunca los consume.
+
+El tiempo restante se calcula al actualizar el widget. Tocá **↻** para consultar de nuevo. Si no hay créditos disponibles o no se conoce su fecha, la tarjeta lo indica sin inventar un plazo.
 
 En **Inicio → Tus widgets agregados**, revisá las instancias instaladas y tocá **Configurar** para personalizar una. También podés encontrarlas en Ajustes. Tocá un widget y elegí **Cómo quitar este widget** para abrir el inicio del teléfono y retirarlo con una pulsación larga. Guardar modifica esa instancia; Cancelar conserva su estilo anterior. Los widgets sin configuración propia usan el estilo por defecto.
 

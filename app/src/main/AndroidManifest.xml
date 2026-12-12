@@ -17,6 +17,10 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_compacto"/>
         </receiver>
+        <receiver android:name=".WidgetReinicios" android:label="Pulso de Germán · Cuota y reinicio total" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_compacto"/>
+        </receiver>
         <receiver android:name=".WidgetCompleto" android:label="Pulso de Germán · Horizontal" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_completo"/>
