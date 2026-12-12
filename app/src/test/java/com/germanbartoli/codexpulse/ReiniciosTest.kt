@@ -40,9 +40,16 @@ class ReiniciosTest {
     @Test fun muestraHorasSinConfundirRenovacionYVencimiento() {
         val datos = consumo.copy(vencimientos = listOf(23640))
         assertEquals("Faltan 6 horas con 34 minutos para que venza un reinicio total", datos.textoReinicio(0))
-        assertEquals("Vence un reinicio total en 6 h 34 min", datos.textoReinicio(0, breve = true))
+        assertEquals("Vence reinicio total en 6\u202Fh\u202F34\u202Fmin", datos.textoReinicio(0, breve = true))
         assertEquals("Falta 1 minuto para que venza un reinicio total", datos.textoReinicio(23580))
         assertEquals("Falta menos de 1 minuto para que venza un reinicio total", datos.textoReinicio(23639))
+    }
+
+    @Test fun mantieneLosMinutosJuntoALaCantidadEnElWidgetCompacto() {
+        val datos = consumo.copy(vencimientos = listOf(23640))
+        assertEquals("Vence reinicio total en 6\u202Fh\u202F33\u202Fmin", datos.textoReinicio(1, breve = true))
+        assertEquals("Vence reinicio total en 1\u202Fmin", datos.textoReinicio(23580, breve = true))
+        assertEquals("Vence reinicio total en menos de 1\u202Fmin", datos.textoReinicio(23639, breve = true))
     }
 
     @Test fun distingueCeroDeInformacionAusenteYAdmiteHistorialAnterior() {

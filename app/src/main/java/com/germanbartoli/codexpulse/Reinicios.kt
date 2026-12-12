@@ -28,12 +28,13 @@ internal fun Consumo.textoReinicio(ahora: Long = System.currentTimeMillis() / 10
     val horas = segundos / 3600
     val minutos = segundos / 60 % 60
     if (breve) {
+        // Los espacios estrechos mantienen las cantidades y sus unidades en el mismo renglón.
         val plazo = when {
-            horas > 0 -> "$horas h $minutos min"
-            minutos > 0 -> "$minutos min"
-            else -> "menos de 1 min"
+            horas > 0 -> "$horas\u202Fh\u202F$minutos\u202Fmin"
+            minutos > 0 -> "$minutos\u202Fmin"
+            else -> "menos de 1\u202Fmin"
         }
-        return "Vence un reinicio total en $plazo"
+        return "Vence reinicio total en $plazo"
     }
     return "${tiempoRestante(segundos)} para que venza un reinicio total"
 }

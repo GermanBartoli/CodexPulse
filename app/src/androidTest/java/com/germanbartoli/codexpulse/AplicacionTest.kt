@@ -57,6 +57,10 @@ class AplicacionTest {
                 contenedor.measure(android.view.View.MeasureSpec.makeMeasureSpec(w, android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(h, android.view.View.MeasureSpec.EXACTLY))
                 contenedor.layout(0, 0, w, h)
                 if (widget is ReiniciosGlance) {
+                    if (ancho < 250) {
+                        val vencimiento = reinicios.single() as android.widget.TextView
+                        Assert.assertEquals("El vencimiento completo debe caber en un renglón en $nombre", 1, vencimiento.lineCount)
+                    }
                     vista.findViewsWithText(reinicios, "día", android.view.View.FIND_VIEWS_WITH_TEXT)
                     val semanal = reinicios.single { (it as android.widget.TextView).text.contains("día") }
                     fun posicion(vista: android.view.View) = android.graphics.Rect().also {
