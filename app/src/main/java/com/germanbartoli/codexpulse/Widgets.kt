@@ -155,21 +155,23 @@ open class PulseWidget(private val variante: Variante, private val estiloPrevio:
                 LinearProgressIndicator(progress = limite.disponible / 100f, modifier = GlanceModifier.fillMaxWidth().height(4.dp), color = color, backgroundColor = GlanceTheme.colors.surfaceVariant)
             }
         }
+    }
+    // El espacio libre se reparte por encima y por debajo de los dos plazos.
+    if (semanal != null) Spacer(GlanceModifier.defaultWeight())
+    Column(GlanceModifier.fillMaxWidth()) {
         if (semanal != null) {
             val texto = if (consumo.limites.last().segundos == 604800L) semanal else "Semanal · $semanal"
             Text(texto, style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant,
                 fontSize = if (reducido) 9.sp else 10.sp), maxLines = 2)
         }
+        val tamano = when {
+            reducido -> 9.sp
+            breve || estrecho -> 10.sp
+            else -> 11.sp
+        }
+        Text(consumo.textoReinicio(ahora, breve = breve && !ancho),
+            style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = tamano), maxLines = 3)
     }
-    // El lanzador puede ofrecer más alto que el anunciado. Repartí el sobrante con el pie.
-    if (semanal != null) Spacer(GlanceModifier.defaultWeight())
-    val tamano = when {
-        reducido -> 9.sp
-        breve || estrecho -> 10.sp
-        else -> 11.sp
-    }
-    Text(consumo.textoReinicio(ahora, breve = breve && !ancho), modifier = GlanceModifier.padding(top = if (reducido) 1.dp else 3.dp),
-        style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = tamano), maxLines = 3)
 }
 
 @Composable private fun CuotaPrincipal(limite: Limite, tamano: Int = 40, renovacion: String = limite.renovacion(), reducido: Boolean = false) {

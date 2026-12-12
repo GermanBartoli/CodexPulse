@@ -33,7 +33,7 @@ internal fun Consumo.textoReinicio(ahora: Long = System.currentTimeMillis() / 10
             minutos > 0 -> "$minutos min"
             else -> "menos de 1 min"
         }
-        return "Vence un reinicio total\nen $plazo"
+        return "Vence un reinicio total en $plazo"
     }
     return "${tiempoRestante(segundos)} para que venza un reinicio total"
 }

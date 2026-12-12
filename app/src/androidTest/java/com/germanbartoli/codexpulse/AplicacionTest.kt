@@ -63,7 +63,8 @@ class AplicacionTest {
                         vista.getDrawingRect(it)
                         contenedor.offsetDescendantRectToMyCoords(vista, it)
                     }
-                    Assert.assertTrue("La cuenta semanal debe preceder al vencimiento", posicion(semanal).bottom <= posicion(reinicios.first()).top)
+                    Assert.assertEquals("Los dos plazos deben estar en renglones consecutivos",
+                        posicion(semanal).bottom, posicion(reinicios.first()).top)
                     vista.findViewsWithText(reinicios, "DEMO", android.view.View.FIND_VIEWS_WITH_TEXT)
                     Assert.assertEquals("La demostración debe quedar identificada", 3, reinicios.size)
                 }
