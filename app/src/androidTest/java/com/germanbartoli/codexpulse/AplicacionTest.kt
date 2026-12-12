@@ -57,8 +57,15 @@ class AplicacionTest {
                 contenedor.measure(android.view.View.MeasureSpec.makeMeasureSpec(w, android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(h, android.view.View.MeasureSpec.EXACTLY))
                 contenedor.layout(0, 0, w, h)
                 if (widget is ReiniciosGlance) {
+                    vista.findViewsWithText(reinicios, "día", android.view.View.FIND_VIEWS_WITH_TEXT)
+                    val semanal = reinicios.single { (it as android.widget.TextView).text.contains("día") }
+                    fun posicion(vista: android.view.View) = android.graphics.Rect().also {
+                        vista.getDrawingRect(it)
+                        contenedor.offsetDescendantRectToMyCoords(vista, it)
+                    }
+                    Assert.assertTrue("La cuenta semanal debe preceder al vencimiento", posicion(semanal).bottom <= posicion(reinicios.first()).top)
                     vista.findViewsWithText(reinicios, "DEMO", android.view.View.FIND_VIEWS_WITH_TEXT)
-                    Assert.assertEquals("La demostración debe quedar identificada", 2, reinicios.size)
+                    Assert.assertEquals("La demostración debe quedar identificada", 3, reinicios.size)
                 }
                 reinicios.forEach { texto ->
                     val zona = android.graphics.Rect()
@@ -67,6 +74,7 @@ class AplicacionTest {
                     Assert.assertTrue("Texto recortado en $nombre", zona.bottom <= h && zona.height() > 0)
                     val distribucion = (texto as android.widget.TextView).layout
                     Assert.assertEquals(0, distribucion.getEllipsisCount(distribucion.lineCount - 1))
+                    Assert.assertTrue("Falta espacio en $nombre (${distribucion.height} de ${texto.height}) para ${texto.text}", distribucion.height <= texto.height)
                 }
                 val imagen = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
                 contenedor.draw(android.graphics.Canvas(imagen))
@@ -106,7 +114,7 @@ class AplicacionTest {
         capturarWidget(HistorialGlance(), 350, 270, "pulse-historial")
         val almacen = AlmacenSeguro(contexto)
         val original = almacen.leer()
-        val unaCuota = Consumo(listOf(Limite(56.0, System.currentTimeMillis() / 1000 + 84420, 604800)), "Demostración", vencimientos = Consumo.ejemplo().vencimientos)
+        val unaCuota = Consumo(listOf(Limite(56.0, System.currentTimeMillis() / 1000 + 558900, 604800)), "Demostración", vencimientos = Consumo.ejemplo().vencimientos)
         almacen.guardar(org.json.JSONObject().put("demostracion", true).put("consumo", unaCuota.json()))
         capturarWidget(CompactoGlance(), 170, 180, "una-cuota-compacto")
         capturarWidget(ReiniciosGlance(), 170, 180, "una-cuota-reinicios")

@@ -16,11 +16,11 @@ data class Limite(val usado: Double, val reinicio: Long?, val segundos: Long?) {
         null -> "Período informado"
         else -> if (segundos >= 86400) "Cada ${segundos / 86400} días" else "Cada ${segundos / 3600} h"
     }
-    fun renovacion(ahora: Long = System.currentTimeMillis() / 1000): String {
+    fun renovacion(ahora: Long = System.currentTimeMillis() / 1000, mostrarFecha: Boolean = false): String {
         val fecha = reinicio ?: return "Renovación no informada"
         if (fecha <= ahora) return "Renovación pendiente de consultar"
         val minutos = (fecha - ahora + 59) / 60
-        return if (minutos < 1440) "Renueva en ${minutos / 60} h ${minutos % 60} min"
+        return if (!mostrarFecha && minutos < 1440) "Renueva en ${minutos / 60} h ${minutos % 60} min"
         else "Renueva " + DateTimeFormatter.ofPattern("EEE d, HH:mm", Locale.forLanguageTag("es-AR")).withZone(ZoneId.systemDefault()).format(Instant.ofEpochSecond(fecha))
     }
     fun json() = JSONObject().put("used_percent", usado).put("reset_at", reinicio ?: JSONObject.NULL).put("limit_window_seconds", segundos ?: JSONObject.NULL)

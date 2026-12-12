@@ -74,10 +74,10 @@ open class PulseWidget(private val variante: Variante, private val estiloPrevio:
     val escala = LocalContext.current.resources.configuration.fontScale
     val alto = LocalSize.current.height.value / escala
     val estrecho = LocalSize.current.width.value / escala < 155
-    val compacto = reinicios && alto < 155
+    val compacto = reinicios && alto < 190
     val margen = when {
         minimo -> 6.dp
-        reinicios && alto < 145 -> 5.dp
+        reinicios && alto < 155 -> 5.dp
         reinicios && alto < 195 -> 8.dp
         else -> 12.dp
     }
@@ -95,7 +95,7 @@ open class PulseWidget(private val variante: Variante, private val estiloPrevio:
                     else -> "Pulso de Germán"
                 }
                 Text(titulo, style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = if (reinicios && estrecho) 11.sp else 14.sp, fontWeight = FontWeight.Bold), modifier = GlanceModifier.defaultWeight())
-                Text("↻", modifier = GlanceModifier.padding(2.dp).clickable(actionRunCallback<RefrescarWidget>()), style = TextStyle(color = GlanceTheme.colors.primary, fontSize = if (compacto) 16.sp else 20.sp))
+                Text("↻", modifier = GlanceModifier.padding(horizontal = 2.dp, vertical = if (compacto && alto < 135) 0.dp else 2.dp).clickable(actionRunCallback<RefrescarWidget>()), style = TextStyle(color = GlanceTheme.colors.primary, fontSize = if (compacto) 16.sp else 20.sp))
             }
             val consumo = estado.consumo
             if(consumo == null) Text("Conectá tu cuenta desde la app", style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 14.sp))
@@ -128,9 +128,12 @@ open class PulseWidget(private val variante: Variante, private val estiloPrevio:
         }
     }
 }
-@Composable private fun CuotaConReinicio(consumo: Consumo, alto: Float, estrecho: Boolean) {
+@Composable private fun ColumnScope.CuotaConReinicio(consumo: Consumo, alto: Float, estrecho: Boolean) {
     val ancho = LocalSize.current.width >= 250.dp
-    val breve = alto < 175
+    val breve = alto < 190
+    val reducido = alto < 155
+    val ahora = System.currentTimeMillis() / 1000
+    val semanal = consumo.tiempoSemanal(ahora)
     Column(GlanceModifier.fillMaxWidth()) {
         if (consumo.limites.size == 1) {
             // Conservá el porcentaje destacado del compacto también en lanzadores que subestiman el alto.
@@ -139,7 +142,7 @@ open class PulseWidget(private val variante: Variante, private val estiloPrevio:
                 alto < 165 -> 30
                 alto < 195 -> 34
                 else -> 40
-            })
+            }, renovacion = consumo.limites.first().renovacion(ahora, mostrarFecha = semanal != null), reducido = reducido)
         } else if (alto >= 190) {
             CuotasVerticales(consumo.limites)
         } else {
@@ -147,17 +150,29 @@ open class PulseWidget(private val variante: Variante, private val estiloPrevio:
                 val color = if (limite.disponible <= 20) GlanceTheme.colors.error else GlanceTheme.colors.primary
                 Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(limite.nombre, modifier = GlanceModifier.defaultWeight(), style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 10.sp), maxLines = 1)
-                    Text("${limite.disponible}%", style = TextStyle(color = color, fontSize = 17.sp, fontWeight = FontWeight.Bold))
+                    Text("${limite.disponible}%", style = TextStyle(color = color, fontSize = if (reducido) 14.sp else 17.sp, fontWeight = FontWeight.Bold))
                 }
                 LinearProgressIndicator(progress = limite.disponible / 100f, modifier = GlanceModifier.fillMaxWidth().height(4.dp), color = color, backgroundColor = GlanceTheme.colors.surfaceVariant)
             }
         }
-        Text(consumo.textoReinicio(breve = breve && !ancho), modifier = GlanceModifier.padding(top = 3.dp),
-            style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = if (breve || estrecho) 10.sp else 11.sp), maxLines = 3)
+        if (semanal != null) {
+            val texto = if (consumo.limites.last().segundos == 604800L) semanal else "Semanal · $semanal"
+            Text(texto, style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant,
+                fontSize = if (reducido) 9.sp else 10.sp), maxLines = 2)
+        }
     }
+    // El lanzador puede ofrecer más alto que el anunciado. Repartí el sobrante con el pie.
+    if (semanal != null) Spacer(GlanceModifier.defaultWeight())
+    val tamano = when {
+        reducido -> 9.sp
+        breve || estrecho -> 10.sp
+        else -> 11.sp
+    }
+    Text(consumo.textoReinicio(ahora, breve = breve && !ancho), modifier = GlanceModifier.padding(top = if (reducido) 1.dp else 3.dp),
+        style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = tamano), maxLines = 3)
 }
 
-@Composable private fun CuotaPrincipal(limite: Limite, tamano: Int = 40) {
+@Composable private fun CuotaPrincipal(limite: Limite, tamano: Int = 40, renovacion: String = limite.renovacion(), reducido: Boolean = false) {
     val color = if(limite.disponible <= 20) GlanceTheme.colors.error else GlanceTheme.colors.primary
     val ancho = LocalSize.current.width >= 250.dp
     if (ancho) {
@@ -168,15 +183,16 @@ open class PulseWidget(private val variante: Variante, private val estiloPrevio:
             }
             Column(GlanceModifier.defaultWeight().padding(start = 12.dp)) {
                 Text("disponible", style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 15.sp))
-                Text(limite.renovacion(), style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 12.sp), maxLines = 2)
+                Text(renovacion, style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 12.sp), maxLines = 2)
             }
         }
     } else {
-        Text(limite.nombre, style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 12.sp))
+        Text(limite.nombre, style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = if (reducido) 11.sp else 12.sp))
         Text("${limite.disponible}%", style = TextStyle(color = color, fontSize = tamano.sp, fontWeight = FontWeight.Bold), maxLines = 1)
     }
-    LinearProgressIndicator(progress = limite.disponible / 100f, modifier = GlanceModifier.fillMaxWidth().height(6.dp), color = color, backgroundColor = GlanceTheme.colors.surfaceVariant)
-    if (!ancho) Text(limite.renovacion(), modifier = GlanceModifier.padding(top = 3.dp), style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 10.sp), maxLines = 2)
+    LinearProgressIndicator(progress = limite.disponible / 100f, modifier = GlanceModifier.fillMaxWidth().height(if (reducido) 4.dp else 6.dp), color = color, backgroundColor = GlanceTheme.colors.surfaceVariant)
+    if (!ancho) Text(renovacion, modifier = GlanceModifier.padding(top = if (reducido) 0.dp else 3.dp),
+        style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = if (reducido) 9.sp else 10.sp), maxLines = 2)
 }
 
 @Composable private fun CuotasVerticales(limites: List<Limite>) {

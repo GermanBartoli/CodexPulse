@@ -35,7 +35,28 @@ internal fun Consumo.textoReinicio(ahora: Long = System.currentTimeMillis() / 10
         }
         return "Vence un reinicio total\nen $plazo"
     }
-    val tiempo = when {
+    return "${tiempoRestante(segundos)} para que venza un reinicio total"
+}
+
+internal fun Consumo.tiempoSemanal(ahora: Long = System.currentTimeMillis() / 1000): String? {
+    val fecha = limites.firstOrNull { it.segundos == 604800L }?.reinicio ?: return null
+    if (fecha <= ahora) return null
+    val restantes = fecha - ahora
+    val dias = restantes / 86400
+    val horas = restantes / 3600 % 24
+    if (dias == 0L) return tiempoRestante(restantes)
+    val plazo = if (dias == 1L) "Falta 1 día" else "Faltan $dias días"
+    return plazo + when (horas) {
+        0L -> ""
+        1L -> " con 1 hora"
+        else -> " con $horas horas"
+    }
+}
+
+private fun tiempoRestante(segundos: Long): String {
+    val horas = segundos / 3600
+    val minutos = segundos / 60 % 60
+    return when {
         horas == 0L && minutos == 0L -> "Falta menos de 1 minuto"
         horas == 0L -> if (minutos == 1L) "Falta 1 minuto" else "Faltan $minutos minutos"
         else -> {
@@ -47,5 +68,4 @@ internal fun Consumo.textoReinicio(ahora: Long = System.currentTimeMillis() / 10
             }
         }
     }
-    return "$tiempo para que venza un reinicio total"
 }
