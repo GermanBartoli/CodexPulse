@@ -10,8 +10,8 @@ android {
         applicationId = "com.germanbartoli.codexpulse"
         minSdk = 31
         targetSdk = 36
-        versionCode = 22
-        versionName = "0.9.2"
+        versionCode = 23
+        versionName = "0.9.3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
@@ -78,7 +78,7 @@ dependencies {
 
 // Las restricciones participan en la resolución sin incorporar módulos nuevos.
 // Una versión superior solicitada por una futura herramienta puede prevalecer.
-val versionesVerificadas by configurations.creating {
+val versionesVerificadas = configurations.create("versionesVerificadas") {
     isCanBeResolved = false
     isCanBeConsumed = false
 }
@@ -104,8 +104,8 @@ dependencies.constraints {
     add(versionesVerificadas.name, "org.apache.groovy:groovy:6.0.1")
     add(versionesVerificadas.name, "org.apache.httpcomponents:httpmime:4.5.14")
     add(versionesVerificadas.name, "org.bouncycastle:bcpkix-jdk18on:1.87")
-    add(versionesVerificadas.name, "org.glassfish.jaxb:jaxb-runtime:4.0.9")
-    add(versionesVerificadas.name, "org.glassfish.jaxb:txw2:4.0.9")
+    add(versionesVerificadas.name, "org.glassfish.jaxb:jaxb-runtime:4.0.10")
+    add(versionesVerificadas.name, "org.glassfish.jaxb:txw2:4.0.10")
     add(versionesVerificadas.name, "org.hamcrest:hamcrest-core:3.0")
     add(versionesVerificadas.name, "org.jetbrains.kotlin:kotlin-reflect:2.5.0")
     add(versionesVerificadas.name, "org.jetbrains.kotlin:kotlin-stdlib:2.5.0")
