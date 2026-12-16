@@ -88,7 +88,7 @@ configurations.configureEach {
 dependencies.constraints {
     add(versionesVerificadas.name, "androidx.core:core-ktx:1.19.1")
     add(versionesVerificadas.name, "com.google.code.gson:gson:2.15.0")
-    add(versionesVerificadas.name, "com.google.errorprone:error_prone_annotations:2.53.0")
+    add(versionesVerificadas.name, "com.google.errorprone:error_prone_annotations:2.54.0")
     add(versionesVerificadas.name, "com.google.guava:guava:33.8.0-jre")
     add(versionesVerificadas.name, "com.google.jimfs:jimfs:1.3.2")
     add(versionesVerificadas.name, "com.google.protobuf:protobuf-java:4.37.0")

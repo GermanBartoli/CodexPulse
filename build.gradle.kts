@@ -3,7 +3,7 @@
 buildscript {
     dependencies {
         constraints {
-            add("classpath", "com.google.errorprone:error_prone_annotations:2.53.0")
+            add("classpath", "com.google.errorprone:error_prone_annotations:2.54.0")
             add("classpath", "com.google.guava:guava:33.8.0-jre")
             add("classpath", "org.apache.commons:commons-lang3:3.22.0")
             add("classpath", "org.bitbucket.b_c:jose4j:0.9.7")
