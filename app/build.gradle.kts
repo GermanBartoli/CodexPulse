@@ -86,7 +86,7 @@ configurations.configureEach {
     if (name in setOf("implementation", "testImplementation", "androidTestImplementation", "androidLintTool", "unified-test-platform-gradle-work-action", "kotlinBuildToolsApiClasspath", "kotlinCompilerClasspath", "kotlinCompilerPluginClasspath", "composeMappingProducerClasspath")) extendsFrom(versionesVerificadas)
 }
 dependencies.constraints {
-    add(versionesVerificadas.name, "androidx.core:core-ktx:1.19.1")
+    add(versionesVerificadas.name, "androidx.core:core-ktx:1.20.0")
     add(versionesVerificadas.name, "com.google.code.gson:gson:2.15.0")
     add(versionesVerificadas.name, "com.google.errorprone:error_prone_annotations:2.54.0")
     add(versionesVerificadas.name, "com.google.guava:guava:33.8.0-jre")
