@@ -62,7 +62,7 @@ dependencies {
         implementation("org.jspecify:jspecify:1.0.1")
     }
     implementation(platform("androidx.compose:compose-bom:2026.12.00"))
-    implementation("androidx.activity:activity-compose:1.13.0")
+    implementation("androidx.activity:activity-compose:1.13.1")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.glance:glance-appwidget:1.2.0")
     implementation("androidx.glance:glance-material3:1.2.0")
@@ -91,7 +91,7 @@ dependencies.constraints {
     add(versionesVerificadas.name, "com.google.errorprone:error_prone_annotations:2.54.0")
     add(versionesVerificadas.name, "com.google.guava:guava:33.8.0-jre")
     add(versionesVerificadas.name, "com.google.jimfs:jimfs:1.3.2")
-    add(versionesVerificadas.name, "com.google.protobuf:protobuf-java:4.37.0")
+    add(versionesVerificadas.name, "com.google.protobuf:protobuf-java:4.37.1")
     add(versionesVerificadas.name, "com.squareup.okio:okio:3.18.2")
     add(versionesVerificadas.name, "com.sun.istack:istack-commons-runtime:4.2.1")
     add(versionesVerificadas.name, "commons-codec:commons-codec:1.23.0")
